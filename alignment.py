@@ -26,15 +26,15 @@ def computeHomography(f1, f2, matches, A_out=None):
         b_x, b_y = f2[m.trainIdx].pt
 
         A[2*i] = [
-            -a_x, -a_y, -1,
+            a_x, a_y, 1,
             0, 0, 0,
-            b_x*a_x, b_x*a_y, b_x
+            -b_x*a_x, -b_x*a_y, -b_x
         ]
 
         A[2*i+1] = [
             0, 0, 0,
-            -a_x, -a_y, -1,
-            b_y*a_x, b_y*a_y, b_y
+            a_x, a_y, 1,
+            -b_y*a_x, -b_y*a_y, -b_y
         ]
 
     U, s, Vt = np.linalg.svd(A)
@@ -48,7 +48,6 @@ def computeHomography(f1, f2, matches, A_out=None):
         H = H / H[2, 2]
 
     return H
-
 
 def alignPair(f1, f2, matches, m, nRANSAC, RANSACthresh):
     """

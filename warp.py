@@ -10,7 +10,7 @@ def warpLocal(src, uv):
         uv --     warped image in terms of addresses of each pixel in the source
                   image in a numpy array.
                   The dimensions are (rows, cols, addresses of pixels [:,:,0]
-                  are x (i.e., cols) and [:,,:,1] are y (i.e., rows)).
+                  are x (i.e., cols) and [:,:,1] are y (i.e., rows)).
     Output:
         warped -- resampled image from the source image according to provided
                   addresses in a numpy array with values in [0, 255]. The
@@ -72,6 +72,21 @@ def computeSphericalWarpMappings(dstShape, f, k1, k2):
     # (img_height, img_width)
     # TODO-BLOCK-BEGIN
 
+    # spherical coordinates -> 3D point on the unit sphere
+    xt = np.sin(xf) * np.cos(yf)
+    yt = np.sin(yf)
+    zt = np.cos(xf) * np.cos(yf)
+
+    # project onto the z = 1 plane
+    xt = xt / zt
+    yt = yt / zt
+
+    # radial distortion
+    r2 = xt ** 2 + yt ** 2
+    distortion = 1 + k1 * r2 + k2 * r2 ** 2
+    xt = xt * distortion
+    yt = yt * distortion
+
     # TODO-BLOCK-END
     # END TODO
     # Convert back to regular pixel coordinates
@@ -103,5 +118,3 @@ def warpSpherical(image, focalLength, k1=-0.21, k2=0.26):
 
     # warp image based on backwards coordinates
     return warpLocal(image, uv)
-
-
