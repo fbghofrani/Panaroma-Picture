@@ -20,12 +20,10 @@ class ImageInfo:
         self.position = position
 
 
-
 def imageBoundingBox(img, M):
     """
     Compute the bounding box of a transformed image.
     """
-
     h, w = img.shape[:2]
 
     corners = np.array([
@@ -36,7 +34,6 @@ def imageBoundingBox(img, M):
     ]).T
 
     transformed = M @ corners
-
     transformed = transformed[:2, :] / transformed[2, :]
 
     minX = np.min(transformed[0, :])
